@@ -133,7 +133,7 @@ El fichero `.env` no se sube al repositorio. Si no existe, el `Vagrantfile` lo g
 ### 1.6. Puesta en marcha
 
 ```bash
-git clone <URL_DEL_REPOSITORIO>
+git clone <https://github.com/palconh01/CMS4HA-PabloAlcon>
 cd wordpress-ha-pablo
 vagrant up
 ```
