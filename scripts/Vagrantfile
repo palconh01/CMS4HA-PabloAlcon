@@ -1,0 +1,106 @@
+# -*- mode: ruby -*-
+# vi: set ft=ruby :
+
+Vagrant.configure("2") do |config|
+  config.vm.box = "debian/bookworm64"
+  config.vm.box_check_update = false
+  config.vm.boot_timeout = 600
+
+  # Red interna compartida (la anfitriona NO tiene acceso a esta red)
+  INTNET = "red_interna_pablo"
+
+  # 1. CAPA 4: Clúster MariaDB Galera (1 GB RAM por nodo)
+  # Orden importante: el nodo 1 (bootstrap) debe levantarse antes que los nodos 2 y 3
+  config.vm.define "serverdatosPablo" do |db1|
+    db1.vm.hostname = "serverdatosPablo"
+    db1.vm.network "private_network", ip: "192.168.50.31", virtualbox__intnet: INTNET
+    db1.vm.provider "virtualbox" do |vb|
+      vb.memory = "1024"
+      vb.cpus = 1
+      vb.linked_clone = true
+    end
+    db1.vm.provision "shell", path: "scripts/galera.sh", args: ["192.168.50.31", "serverdatosPablo", "true"]
+  end
+
+  config.vm.define "serverdatos2Pablo" do |db2|
+    db2.vm.hostname = "serverdatos2Pablo"
+    db2.vm.network "private_network", ip: "192.168.50.32", virtualbox__intnet: INTNET
+    db2.vm.provider "virtualbox" do |vb|
+      vb.memory = "1024"
+      vb.cpus = 1
+      vb.linked_clone = true
+    end
+    db2.vm.provision "shell", path: "scripts/galera.sh", args: ["192.168.50.32", "serverdatos2Pablo", "false"]
+  end
+
+  config.vm.define "serverdatos3Pablo" do |db3|
+    db3.vm.hostname = "serverdatos3Pablo"
+    db3.vm.network "private_network", ip: "192.168.50.33", virtualbox__intnet: INTNET
+    db3.vm.provider "virtualbox" do |vb|
+      vb.memory = "1024"
+      vb.cpus = 1
+      vb.linked_clone = true
+    end
+    db3.vm.provision "shell", path: "scripts/galera.sh", args: ["192.168.50.33", "serverdatos3Pablo", "false"]
+  end
+
+  # 2. CAPA 3: Balanceador de Base de Datos HAProxy (512 MB RAM)
+  config.vm.define "proxyBBDDPablo" do |ha|
+    ha.vm.hostname = "proxyBBDDPablo"
+    ha.vm.network "private_network", ip: "192.168.50.20", virtualbox__intnet: INTNET
+    ha.vm.provider "virtualbox" do |vb|
+      vb.memory = "512"
+      vb.cpus = 1
+      vb.linked_clone = true
+    end
+    ha.vm.provision "shell", path: "scripts/haproxy.sh"
+  end
+
+  # 3. CAPA 2 (BackEnd): Servidor NFS + PHP-FPM (512 MB RAM)
+  config.vm.define "serverNFSPablo" do |nfs|
+    nfs.vm.hostname = "serverNFSPablo"
+    nfs.vm.network "private_network", ip: "192.168.50.13", virtualbox__intnet: INTNET
+    nfs.vm.provider "virtualbox" do |vb|
+      vb.memory = "512"
+      vb.cpus = 1
+      vb.linked_clone = true
+    end
+    nfs.vm.provision "shell", path: "scripts/servernfs.sh"
+  end
+
+  # 4. CAPA 2 (BackEnd): Servidores Web Nginx (512 MB RAM cada uno)
+  config.vm.define "serverweb1Pablo" do |w1|
+    w1.vm.hostname = "serverweb1Pablo"
+    w1.vm.network "private_network", ip: "192.168.50.11", virtualbox__intnet: INTNET
+    w1.vm.provider "virtualbox" do |vb|
+      vb.memory = "512"
+      vb.cpus = 1
+      vb.linked_clone = true
+    end
+    w1.vm.provision "shell", path: "scripts/serverweb.sh"
+  end
+
+  config.vm.define "serverweb2Pablo" do |w2|
+    w2.vm.hostname = "serverweb2Pablo"
+    w2.vm.network "private_network", ip: "192.168.50.12", virtualbox__intnet: INTNET
+    w2.vm.provider "virtualbox" do |vb|
+      vb.memory = "512"
+      vb.cpus = 1
+      vb.linked_clone = true
+    end
+    w2.vm.provision "shell", path: "scripts/serverweb.sh"
+  end
+
+  # 5. CAPA 1 (Frontend): Balanceador de Carga Nginx (512 MB RAM, único con puerto mapeado)
+  config.vm.define "balanceadorPablo" do |bal|
+    bal.vm.hostname = "balanceadorPablo"
+    bal.vm.network "private_network", ip: "192.168.50.10", virtualbox__intnet: INTNET
+    bal.vm.network "forwarded_port", guest: 80, host: 8080
+    bal.vm.provider "virtualbox" do |vb|
+      vb.memory = "512"
+      vb.cpus = 1
+      vb.linked_clone = true
+    end
+    bal.vm.provision "shell", path: "scripts/balanceador.sh"
+  end
+end
