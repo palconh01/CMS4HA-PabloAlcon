@@ -927,11 +927,8 @@ Si se apagan las ocho máquinas (por ejemplo, con `vagrant halt`), un clúster M
 
 ## 5. Bibliografía y uso de herramientas de IA
 
-- **Documentación oficial de Vagrant:** <https://developer.hashicorp.com/vagrant/docs>
-- **Documentación oficial de MariaDB Galera Cluster:** <https://mariadb.com/kb/en/galera-cluster/>
 - **Documentación de Galera Cluster:** <https://galeracluster.com/library/documentation/>
 - **Documentación oficial de HAProxy:** <https://www.haproxy.org/>
-- **Documentación oficial de Nginx:** <https://nginx.org/en/docs/>
 
 **Uso de herramientas de inteligencia artificial:**
 
