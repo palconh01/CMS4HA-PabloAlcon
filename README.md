@@ -2,7 +2,7 @@
 
 **Autor:** Pablo Alcón Hernández
 **Módulo:** Administración de Sistemas Informáticos en Red (ASIR)
-**Enlace al screencast:** `[PEGAR AQUÍ EL ENLACE AL VÍDEO]`
+
 
 ---
 
